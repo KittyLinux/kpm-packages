@@ -1,0 +1,25 @@
+pkgbase = kitty-usb
+	pkgdesc = Make a bootable KittyLinux USB drive on any Linux distribution
+	pkgver = 0.1.1
+	pkgrel = 1
+	url = https://github.com/KittyLinux/kitty-usb
+	arch = any
+	license = GPL-3.0-or-later
+	checkdepends = python-pytest
+	makedepends = python-build
+	makedepends = python-installer
+	makedepends = python-setuptools
+	makedepends = python-wheel
+	depends = python
+	depends = python-gobject
+	depends = gtk4
+	depends = libadwaita
+	depends = udisks2
+	depends = polkit
+	optdepends = dosfstools: format drives as FAT32
+	optdepends = exfatprogs: format drives as exFAT
+	optdepends = e2fsprogs: format drives as ext4
+	source = kitty-usb-0.1.1.tar.gz::https://github.com/KittyLinux/kitty-usb/archive/refs/tags/v0.1.1.tar.gz
+	sha256sums = 8f0779e7a9b91ba2537bbe580c3617ea95194c188f267f5ee91a50dc4264f1c6
+
+pkgname = kitty-usb

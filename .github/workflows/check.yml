@@ -1,0 +1,55 @@
+# Checks and builds the recipes that changed, in a clean Arch Linux container.
+# Recipes are untrusted code: this workflow has no secrets and can only read.
+name: Check recipes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recipes:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 60
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git python namcap
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Which recipes changed
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git cat-file -e "$BASE" 2>/dev/null || BASE=$(git hash-object -t tree /dev/null)
+          git diff --name-only --diff-filter=AMR "$BASE" HEAD -- packages/ | cut -d/ -f1,2 | sort -u | while read -r d; do
+            [ -f "$d/PKGBUILD" ] && echo "$d"; done > /tmp/recipes || true
+          cat /tmp/recipes
+          [ -s /tmp/recipes ] && echo "any=true" >> "$GITHUB_OUTPUT" || echo "No recipe changed."
+      - name: Rules (kpm check)
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          # kpm from the main repository, never from the pull request
+          curl -fsSL -o /usr/local/bin/kpm https://raw.githubusercontent.com/KittyLinux/kittylinux/main/packages/kpm/root/usr/bin/kpm
+          chmod 755 /usr/local/bin/kpm
+          useradd -m builder
+          echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+          chown -R builder: packages
+          su builder -c "xargs kpm check < /tmp/recipes"
+      - name: Build
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          while read -r d; do
+            echo "::group::$d"
+            su builder -c "cd '$d' && makepkg --syncdeps --noconfirm --needed"
+            namcap "$d"/*.pkg.tar.zst || true
+            echo "::endgroup::"
+          done < /tmp/recipes
