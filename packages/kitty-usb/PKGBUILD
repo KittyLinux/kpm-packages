@@ -1,8 +1,14 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
 # Maintainer: KittyLinux contributors <https://github.com/KittyLinux>
+# GitHub: auser101
+# App: KittyUSB
+# Category: System
+# Icon: https://raw.githubusercontent.com/KittyLinux/kittylinux/main/website/assets/logo.png
+# Screenshot: https://raw.githubusercontent.com/KittyLinux/kittylinux/main/website/assets/kittyusb.png
+# Screenshot: https://raw.githubusercontent.com/KittyLinux/kittylinux/main/website/assets/kittyusb-editions.png
+# Screenshot: https://raw.githubusercontent.com/KittyLinux/kittylinux/main/website/assets/kittyusb-format.png
 pkgname=kitty-usb
-pkgver=0.1.1
-pkgrel=1
+pkgver=0.2.0
+pkgrel=2
 pkgdesc="Make a bootable KittyLinux USB drive on any Linux distribution"
 arch=('any')
 url="https://github.com/KittyLinux/kitty-usb"
@@ -11,10 +17,13 @@ depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'udisks2' 'polkit')
 optdepends=('dosfstools: format drives as FAT32'
             'exfatprogs: format drives as exFAT'
             'e2fsprogs: format drives as ext4')
+provides=('kittyusb')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 checkdepends=('python-pytest')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('8f0779e7a9b91ba2537bbe580c3617ea95194c188f267f5ee91a50dc4264f1c6')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "kittyusb.png")
+sha256sums=('ccfbed78322cdb4789e317e044e9d402f560c2e1ccc78645ec1dea88afd4b948'
+            '1472d9b34699cc01dcda06fbfa6efb4103b909d57926bb2050f3cf10c30d5364')
 
 build() {
   cd "$pkgname-$pkgver"
@@ -31,4 +40,8 @@ package() {
   python -m installer --destdir="$pkgdir" dist/*.whl
   install -Dm644 data/io.github.kittylinux.KittyUSB.desktop \
     "$pkgdir/usr/share/applications/io.github.kittylinux.KittyUSB.desktop"
+  # Its own icon, and the name people type: kittyusb, kittyusb --cli
+  install -Dm644 "$srcdir/kittyusb.png" "$pkgdir/usr/share/icons/hicolor/256x256/apps/io.github.kittylinux.KittyUSB.png"
+  sed -i 's/^Icon=.*/Icon=io.github.kittylinux.KittyUSB/' "$pkgdir/usr/share/applications/io.github.kittylinux.KittyUSB.desktop"
+  ln -s kitty-usb "$pkgdir/usr/bin/kittyusb"
 }

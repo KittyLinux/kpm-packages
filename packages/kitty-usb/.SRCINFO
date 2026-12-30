@@ -1,7 +1,7 @@
 pkgbase = kitty-usb
 	pkgdesc = Make a bootable KittyLinux USB drive on any Linux distribution
-	pkgver = 0.1.1
-	pkgrel = 1
+	pkgver = 0.2.0
+	pkgrel = 2
 	url = https://github.com/KittyLinux/kitty-usb
 	arch = any
 	license = GPL-3.0-or-later
@@ -19,7 +19,10 @@ pkgbase = kitty-usb
 	optdepends = dosfstools: format drives as FAT32
 	optdepends = exfatprogs: format drives as exFAT
 	optdepends = e2fsprogs: format drives as ext4
-	source = kitty-usb-0.1.1.tar.gz::https://github.com/KittyLinux/kitty-usb/archive/refs/tags/v0.1.1.tar.gz
-	sha256sums = 8f0779e7a9b91ba2537bbe580c3617ea95194c188f267f5ee91a50dc4264f1c6
+	provides = kittyusb
+	source = kitty-usb-0.2.0.tar.gz::https://github.com/KittyLinux/kitty-usb/archive/refs/tags/v0.2.0.tar.gz
+	source = kittyusb.png
+	sha256sums = ccfbed78322cdb4789e317e044e9d402f560c2e1ccc78645ec1dea88afd4b948
+	sha256sums = 1472d9b34699cc01dcda06fbfa6efb4103b909d57926bb2050f3cf10c30d5364
 
 pkgname = kitty-usb
