@@ -21,27 +21,32 @@ recipe before it runs, so have a look.
 ## Share a recipe
 
 **The easy way:** fill in the form at [Publish your app](https://kittylinux.github.io/kittylinux/publish.html). It writes the
-recipe and opens it here. Or by hand:
+recipe and opens it here. Or with kpm:
 
-1. Install `base-devel` and `pacman-contrib`, then make a recipe:
+```
+kpm dev setup
+kpm dev login
+kpm dev make
+```
 
-   ```
-   kpm new my-app
-   cd my-app
-   ```
-
-2. Fill in the `PKGBUILD` ([how to](https://wiki.archlinux.org/title/PKGBUILD)), then:
-
-   ```
-   updpkgsums
-   makepkg --printsrcinfo > .SRCINFO
-   kpm check .
-   makepkg -si
-   ```
-
-3. Fork this repository, put your folder in `packages/`, and open a pull request.
+`kpm dev make` asks about your app, writes the recipe, builds it on your computer so you can try it, and opens the pull
+request. [The manual](https://kittylinux.github.io/kittylinux/docs-kpm.html#publish-your-own-app)
 
 GitHub checks and builds it in a clean system. A maintainer reads it, and then everyone can install it.
+
+## Your app belongs to you
+
+The line `# GitHub: your-name` at the top of a `PKGBUILD` names its owner. A check refuses changes from anyone else, except
+the KittyLinux team. The other lines there make the store page:
+
+```
+# Maintainer: Your name
+# GitHub: your-name
+# App: My App
+# Category: Games
+# Icon: https://example.org/icon.png
+# Screenshot: https://example.org/one.png
+```
 
 ## Rules
 
@@ -53,8 +58,7 @@ GitHub checks and builds it in a clean system. A maintainer reads it, and then e
 - Not already in the Arch or KittyLinux repositories.
 - You are the maintainer: update it when the app updates. Recipes that stay broken are removed.
 
-To update a recipe, change `pkgver`, set `pkgrel=1`, run `updpkgsums` and
-`makepkg --printsrcinfo > .SRCINFO`, and open a pull request.
+To bring a new version: `kpm dev update`.
 
 ## A bad recipe?
 

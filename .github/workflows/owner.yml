@@ -1,0 +1,46 @@
+# Only the owner of an app can change it. The owner is the "# GitHub: name" line at the top of its PKGBUILD.
+# This runs our version of the file, not the one in the request, and only reads: it never checks out or runs a recipe.
+name: Owner
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Does this app belong to the sender?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          N: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          SENDER: ${{ github.event.pull_request.user.login }}
+          ROLE: ${{ github.event.pull_request.author_association }}
+        run: |
+          case $ROLE in OWNER|MEMBER|COLLABORATOR) echo "Sent by a KittyLinux maintainer."; exit 0 ;; esac
+          bad=0; no() { echo "::error::$*"; bad=1; }
+          owner() { # commit, app: the GitHub name in its recipe, or nothing
+            gh api "repos/$R/contents/packages/$2/PKGBUILD?ref=$1" -H "Accept: application/vnd.github.raw" 2>/dev/null |
+              awk '!/^#/ { exit } /^# GitHub: / && !found { print tolower($3); found = 1 }' || true; }
+          gh api --paginate "repos/$R/pulls/$N/files" --jq '.[] | .filename, (.previous_filename // empty)' > files
+          me=${SENDER,,}
+          while read -r f; do
+            [[ $f =~ ^packages/[a-z0-9][a-z0-9._+-]*/[^/]+$ ]] || no "$f: a request for an app can only change files in packages/NAME/"
+          done < files
+          cut -d/ -f2 files | sort -u | while read -r app; do
+            [[ $app =~ ^[a-z0-9][a-z0-9._+-]*$ ]] || continue
+            old=$(owner "$BASE" "$app"); new=$(owner "$HEAD" "$app")
+            there=$(gh api "repos/$R/contents/packages/$app?ref=$BASE" --silent 2>/dev/null && echo yes || echo no)
+            if [[ $there == yes && $old != "$me" ]]; then echo "$app belongs to ${old:-the KittyLinux team}, not to $me"
+            elif [[ -n $new && $new != "$me" ]]; then echo "$app names $new as its owner, but $me sent it"
+            elif [[ -z $new && $there == no ]]; then echo "$app has no '# GitHub: $me' line at the top of its PKGBUILD"; fi
+          done > wrong
+          while read -r line; do no "$line"; done < wrong
+          [[ $bad == 0 ]] && echo "OK: $me can change this."
+          exit $bad
