@@ -43,7 +43,8 @@ jobs:
           useradd -m builder
           echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
           chown -R builder: packages
-          su builder -c "xargs kpm check < /tmp/recipes"
+          # The form on the website makes only a PKGBUILD: fill in its .SRCINFO (saved after the merge, below)
+          su builder -c 'while read -r d; do [ -f "$d/.SRCINFO" ] || (cd "$d" && makepkg --printsrcinfo > .SRCINFO); done < /tmp/recipes; xargs kpm check < /tmp/recipes'
       - name: Build
         if: steps.changed.outputs.any == 'true'
         run: |
@@ -53,3 +54,44 @@ jobs:
             namcap "$d"/*.pkg.tar.zst || true
             echo "::endgroup::"
           done < /tmp/recipes
+      - name: Keep the .SRCINFO files for the next job
+        if: github.event_name != 'pull_request' && steps.changed.outputs.any == 'true'
+        run: |
+          mkdir -p /tmp/srcinfo
+          while read -r d; do cp "$d/.SRCINFO" "/tmp/srcinfo/$(basename "$d")"; done < /tmp/recipes
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && steps.changed.outputs.any == 'true'
+        with:
+          name: srcinfo
+          path: /tmp/srcinfo/
+          retention-days: 1
+    outputs:
+      any: ${{ steps.changed.outputs.any }}
+
+  # Adds missing .SRCINFO files after a merge. This job may write, so it never runs a recipe:
+  # it only copies text files that the job above made.
+  srcinfo:
+    needs: recipes
+    if: github.event_name != 'pull_request' && needs.recipes.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: srcinfo
+          path: /tmp/srcinfo
+      - name: Save the .SRCINFO files
+        run: |
+          for f in /tmp/srcinfo/*; do
+            n=$(basename "$f")
+            [[ $n =~ ^[a-z0-9][a-z0-9._+-]*$ && -d packages/$n && ! -L packages/$n ]] || continue
+            head -c 65536 "$f" > "packages/$n/.SRCINFO"
+          done
+          git add packages/*/.SRCINFO
+          git diff --cached --quiet && { echo "Nothing to add."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Add .SRCINFO"
+          git push

@@ -8,11 +8,20 @@ kpm search kitty
 kpm install kitty-usb
 ```
 
+Or ready-built, with plain pacman, after `kpm source add`:
+
+```
+sudo pacman -Syu kpm/kitty-usb
+```
+
 It works like the [AUR](https://aur.archlinux.org), with one difference: every recipe here is **read by a
 person and built by a robot before it's added**. That catches a lot, but not everything. kpm shows you each
 recipe before it runs, so have a look.
 
 ## Share a recipe
+
+**The easy way:** fill in the form at [Publish your app](https://kittylinux.github.io/kittylinux/publish.html). It writes the
+recipe and opens it here. Or by hand:
 
 1. Install `base-devel` and `pacman-contrib`, then make a recipe:
 

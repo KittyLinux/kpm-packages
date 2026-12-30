@@ -1,0 +1,27 @@
+pkgbase = kpm
+	pkgdesc = Kitty Package Manager: search and install from the repositories, community recipes, the AUR and Flathub
+	pkgver = 0.1.0
+	pkgrel = 3
+	url = https://kittylinux.github.io/kittylinux/kpm.html
+	arch = any
+	license = GPL-3.0-or-later
+	depends = python
+	depends = pacman
+	depends = git
+	depends = sudo
+	optdepends = base-devel: build community and AUR recipes
+	optdepends = flatpak: apps from Flathub
+	source = kpm-0.1.0-3::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/bin/kpm
+	source = kpm-open-0.1.0-3::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/bin/kpm-open
+	source = kpm-open-0.1.0-3.desktop::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/share/applications/kpm-open.desktop
+	source = kpm-template-0.1.0-3::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/share/kpm/template/PKGBUILD
+	source = kpm-0.1.0-3.bash::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/share/bash-completion/completions/kpm
+	source = kpm-0.1.0-3.fish::https://raw.githubusercontent.com/KittyLinux/kittylinux/4241f1daea7156e0d3818ddf2ba8fc50743f2d42/packages/kpm/root/usr/share/fish/vendor_completions.d/kpm.fish
+	sha256sums = c8b90ba05c557be975ced204b13ab12157cbb90799269d413a549fb2105f8ffb
+	sha256sums = ad7522f4333b2232ff4852990a0ede6c85a18733bd5fbb7f96adde6d6f3b2983
+	sha256sums = 3e77962f3d81ead071352449aac8b71cf4a8d80699550302037cae79c6cf1256
+	sha256sums = b69e1a028390bb69631d785efeb7026862fd9dd00f279b7764bf77979d1886f6
+	sha256sums = d9e0bd3432480957e8f7f193222658533a042fe57d0daac632040194eea92bad
+	sha256sums = 4cbc77abde775da2da295d8a9632ff4ee0ced20fd8173b8e53eaa15c9e90bd7a
+
+pkgname = kpm
