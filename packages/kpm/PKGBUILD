@@ -4,7 +4,7 @@
 # Category: System
 # Icon: https://raw.githubusercontent.com/KittyLinux/kittylinux/main/website/assets/logo.png
 pkgname=kpm
-pkgver=0.2.1
+pkgver=0.2.2
 pkgrel=1
 pkgdesc="Kitty Package Manager: search and install from the repositories, community recipes, the AUR and Flathub"
 arch=('any')
@@ -14,20 +14,24 @@ depends=('python' 'pacman' 'git' 'sudo')
 optdepends=('base-devel: build community and AUR recipes'
             'github-cli: publish your own apps'
             'flatpak: apps from Flathub')
-_commit=59f6d4ad9e33f20c9a92db1a60dc92319bcf1bbf
+_commit=f6e32a64e73cc82dba5e327deb00637f4b9be907
 _raw=https://raw.githubusercontent.com/KittyLinux/kittylinux/$_commit/packages/kpm/root/usr
 source=("kpm-$pkgver-$pkgrel::$_raw/bin/kpm"
         "kpm-open-$pkgver-$pkgrel::$_raw/bin/kpm-open"
         "kpm-open-$pkgver-$pkgrel.desktop::$_raw/share/applications/kpm-open.desktop"
         "kpm-template-$pkgver-$pkgrel::$_raw/share/kpm/template/PKGBUILD"
         "kpm-$pkgver-$pkgrel.bash::$_raw/share/bash-completion/completions/kpm"
-        "kpm-$pkgver-$pkgrel.fish::$_raw/share/fish/vendor_completions.d/kpm.fish")
-sha256sums=('076e7586714a40f9ebc2a3dacccff3b09e7fe7a41ec7f76742e005815fec7d21'
+        "kpm-$pkgver-$pkgrel.fish::$_raw/share/fish/vendor_completions.d/kpm.fish"
+        "kittylinux-only-$pkgver-$pkgrel.hook::$_raw/share/libalpm/hooks/00-kittylinux-only.hook"
+        "kittylinux-only-$pkgver-$pkgrel::$_raw/share/libalpm/scripts/kittylinux-only")
+sha256sums=('e445e632e03f455b6643f563d9336ce571f0445f60b3de7ceeeff3fa23f37009'
             'ad7522f4333b2232ff4852990a0ede6c85a18733bd5fbb7f96adde6d6f3b2983'
             '3e77962f3d81ead071352449aac8b71cf4a8d80699550302037cae79c6cf1256'
             '23a1a28a03aab0709ec44688e537a9d5da1e3acffeff1115971e54ac2e9facea'
             '7ae42367d69abdf241e44f7b0050e8d1a2eb41221f97a95ee976b2ebeeefeac9'
-            'd97111a0b181030219c7e12dcf0900719f7dae32bf8d5cbd2ee896a5f6aba222')
+            'd97111a0b181030219c7e12dcf0900719f7dae32bf8d5cbd2ee896a5f6aba222'
+            '1a6e05eed0cf64f69669b115e1a25d8383365402fd8b1a1fba6ac5f44b058660'
+            'e1f7f2e2c4f64ab42be6ee45ad8979f9225e74b76518c822b78af3347a25f62a')
 
 package() {
     local v=$pkgver-$pkgrel
@@ -37,4 +41,7 @@ package() {
     install -Dm644 "kpm-template-$v" "$pkgdir/usr/share/kpm/template/PKGBUILD"
     install -Dm644 "kpm-$v.bash" "$pkgdir/usr/share/bash-completion/completions/kpm"
     install -Dm644 "kpm-$v.fish" "$pkgdir/usr/share/fish/vendor_completions.d/kpm.fish"
+    # pacman refuses KittyLinux's system packages on other distros
+    install -Dm644 "kittylinux-only-$v.hook" "$pkgdir/usr/share/libalpm/hooks/00-kittylinux-only.hook"
+    install -Dm755 "kittylinux-only-$v" "$pkgdir/usr/share/libalpm/scripts/kittylinux-only"
 }
